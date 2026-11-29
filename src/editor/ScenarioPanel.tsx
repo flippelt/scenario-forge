@@ -6,6 +6,7 @@ import { DialogEditor } from './DialogEditor'
 import { EventsEditor } from './EventsEditor'
 import { TracerEditor } from './TracerEditor'
 import { CrtEditor } from './CrtEditor'
+import { RulesEditor } from './RulesEditor'
 import { EditorBlock } from 'rpg-prop-kit'
 
 // Friendly fields get forms; everything else round-trips through an advanced
@@ -23,7 +24,8 @@ const FRIENDLY_KEYS = [
   'checkMisleadsOnFail',
   'dialog',
   'events',
-  'tracer'
+  'tracer',
+  'rules'
 ]
 
 function advancedOf(meta: ScenarioMeta): Record<string, unknown> {
@@ -170,6 +172,10 @@ export function ScenarioPanel() {
           <code>tracer: true</code>{t(') arma.', ') arms.')}
         </p>
         <TracerEditor />
+      </EditorBlock>
+
+      <EditorBlock title={t('Regras', 'Rules')} sub={t('Perfil de regras e nível padrão', 'Rules profile and default level')}>
+        <RulesEditor />
       </EditorBlock>
 
       <EditorBlock title={t('Avançado', 'Advanced')} sub={t('commands, aliases, boot, i18n… em JSON', 'commands, aliases, boot, i18n… as JSON')}>

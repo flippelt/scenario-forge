@@ -7,7 +7,7 @@
 
 import type { FileMeta, FrontMatterValue } from './types'
 
-export type FlagType = 'bool' | 'number' | 'string'
+export type FlagType = 'bool' | 'number' | 'string' | 'select'
 
 /** Bilingual string: PT-BR (default) and EN, resolved by the panel's locale. */
 export interface LocStr {
@@ -23,6 +23,8 @@ export interface FlagDef {
   /** Engine default (shown as a hint; not written unless the user sets it). */
   defaultHint?: string
   placeholder?: string
+  /** Choices for a `select` flag (stored as strings). */
+  options?: string[]
   /** Field only applies when this predicate holds (drives panel visibility). */
   when?: (m: FileMeta) => boolean
 }
@@ -39,6 +41,7 @@ export interface FlagGroup {
 const isLocked = (m: FileMeta) => m.locked === true
 const isCrackable = (m: FileMeta) => isLocked(m) && m.crackable !== false
 const isWatched = (m: FileMeta) => isLocked(m) && m.tracer === true
+const hasFirewall = (m: FileMeta) => isLocked(m) && m.firewall != null && m.firewall !== '' && m.firewall !== false
 
 export const FLAG_GROUPS: FlagGroup[] = [
   {
@@ -322,6 +325,94 @@ export const FLAG_GROUPS: FlagGroup[] = [
           en: 'Suspicious-activity alert text when scanning the same file again. Overrides the theme’s.'
         },
         when: (m) => isLocked(m) && m.checkDC != null
+      }
+    ]
+  },
+  {
+    id: 'rules',
+    label: { pt: 'Nível (perfil de regras)', en: 'Level (rules profile)' },
+    sub: { pt: 'Segurança ou calibre que o perfil converte em DC', en: 'Security or caliber the profile turns into DCs' },
+    help: {
+      pt: 'Só vale com um perfil de regras no cenário (aba Cenário → Regras). Um crackDC/checkDC/saveDC escrito à mão sempre vence.',
+      en: 'Only applies with a rules profile on the scenario (Scenario tab → Rules). A hand-written crackDC/checkDC/saveDC always wins.'
+    },
+    fields: [
+      {
+        key: 'security',
+        label: { pt: 'Segurança (d20modern)', en: 'Security (d20modern)' },
+        type: 'select',
+        options: ['minimum', 'average', 'exceptional', 'maximum'],
+        help: {
+          pt: 'Computer Use — Defeat Computer Security: CD 20 / 25 / 35 / 40.',
+          en: 'Computer Use — Defeat Computer Security: DC 20 / 25 / 35 / 40.'
+        },
+        when: isLocked
+      },
+      {
+        key: 'caliber',
+        label: { pt: 'Calibre', en: 'Caliber' },
+        type: 'number',
+        help: {
+          pt: 'Nível 1–5 para perfis por calibre registrados pelo host.',
+          en: 'Level 1–5 for caliber-based profiles registered by the host.'
+        },
+        placeholder: '1–5',
+        when: isLocked
+      }
+    ]
+  },
+  {
+    id: 'firewall',
+    label: { pt: 'Firewall', en: 'Firewall' },
+    sub: { pt: 'Teste de resistência antes do crack', en: 'Saving throw before the crack' },
+    help: {
+      pt: 'Com um firewall e uma DC de save, `crack` pede o teste de resistência antes do ataque. Sucesso vence o firewall na sessão; falha faz o ataque falhar e aplica o efeito.',
+      en: 'With a firewall and a save DC, `crack` asks for a saving throw before the attack. A success beats the firewall for the session; a failure fails the attack and applies the effect.'
+    },
+    fields: [
+      {
+        key: 'firewall',
+        label: { pt: 'Firewall (nome)', en: 'Firewall (name)' },
+        type: 'string',
+        help: {
+          pt: 'Nome do programa que guarda o arquivo. Um `check` preciso o revela.',
+          en: 'Name of the program guarding the file. A precise `check` reveals it.'
+        },
+        placeholder: 'ex.: Authorization Policy',
+        when: isLocked
+      },
+      {
+        key: 'saveDC',
+        label: { pt: 'DC do save', en: 'Save DC' },
+        type: 'number',
+        help: {
+          pt: 'DC do teste de resistência. Sem ela (e sem perfil com `save`), o firewall não pede rolagem.',
+          en: 'Saving throw DC. Without it (and no profile with `save`), the firewall asks for no roll.'
+        },
+        placeholder: 'ex.: 12',
+        when: hasFirewall
+      },
+      {
+        key: 'firewallEffect',
+        label: { pt: 'Efeito da falha', en: 'Effect on failure' },
+        type: 'select',
+        options: ['alert', 'lockout', 'trace'],
+        help: {
+          pt: 'alert: só a falha. lockout: bloqueia a força bruta. trace: arma o tracer (use com Tracer ligado).',
+          en: 'alert: just the failure. lockout: locks out brute force. trace: arms the tracer (use with Tracer on).'
+        },
+        defaultHint: 'alert',
+        when: hasFirewall
+      },
+      {
+        key: 'firewallMessage',
+        label: { pt: 'Mensagem da falha', en: 'Failure message' },
+        type: 'string',
+        help: {
+          pt: 'Substitui o texto padrão do efeito.',
+          en: 'Replaces the effect’s default text.'
+        },
+        when: hasFirewall
       }
     ]
   },

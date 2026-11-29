@@ -55,7 +55,10 @@ O app sobe em `http://localhost:5173`. `npm run web` é alias de `dev`.
 - **Começar de um template** por sistema (cofre/IBM, investigação com tracer/Cyberpunk…) ou em branco.
 - Criar/abrir/renomear/excluir arquivos numa árvore de cenário.
 - Editar `.md` (com **pré-visualização** do render do terminal) e `.dat` (dados),
-  com **painel de flags** dirigido pelo vocabulário real do engine (lock/crack/decrypt/tracer/recon/mídia).
+  com **painel de flags** dirigido pelo vocabulário real do engine (lock/crack/decrypt/tracer/recon/nível/firewall/mídia).
+- **Perfil de regras** no cenário (`rules`, ex.: `d20modern` com segurança padrão) e, por arquivo, o nível
+  (`security`, `caliber`) e o **firewall** (`firewall`, `saveDC`, efeito `alert`/`lockout`/`trace`) que pede
+  um teste de resistência antes do crack.
 - `scenario.json` por **formulário**: tema, id, name, motd…, **diálogo** (`query`/`ask`)
   e **eventos** (countdown) — o editor de JSON avançado fica só para o que é raro.
 - Traduções por idioma (`files.<lang>/`), com checagem de paridade.
