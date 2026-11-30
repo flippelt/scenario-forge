@@ -20,7 +20,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "rpg-prop-kit": "^0.4.0",
-    "rpgterm-engine": "^0.2.1",
+    "rpgterm-engine": "^0.4.0",
     "zustand": "^5.0.2"
   },
   "devDependencies": {

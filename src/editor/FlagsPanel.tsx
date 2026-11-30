@@ -40,6 +40,20 @@ function Field({ def, path, meta }: { def: FlagDef; path: string; meta: FileMeta
         onChange={(e) => (e.target.checked ? setFlag(path, def.key, true) : unsetFlag(path, def.key))}
       />
     )
+  } else if (def.type === 'select') {
+    control = (
+      <select
+        value={raw == null ? '' : String(raw)}
+        onChange={(e) => (e.target.value === '' ? unsetFlag(path, def.key) : setFlag(path, def.key, e.target.value))}
+      >
+        <option value="">{t('(nenhum)', '(none)')}</option>
+        {(def.options ?? []).map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+    )
   } else if (def.type === 'number') {
     control = (
       <input
